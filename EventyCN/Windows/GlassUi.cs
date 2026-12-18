@@ -66,7 +66,12 @@ public sealed class GlassUi
         var size = new Vector2(MathF.Max(1f, ImGui.GetContentRegionAvail().X), 38f * scale);
         var max = min + size;
 
-        ImGui.InvisibleButton("##glass_title_drag", size);
+        var closeSize = new Vector2(22f * scale);
+        var closeMin = new Vector2(max.X - closeSize.X, min.Y + ((size.Y - closeSize.Y) * 0.5f));
+        var dragWidth = MathF.Max(1f, size.X - closeSize.X);
+
+        // 拖动区与关闭区左右分开，避免两个 InvisibleButton 重叠导致关闭按钮无法被 hover/点击
+        ImGui.InvisibleButton("##glass_title_drag", new Vector2(dragWidth, size.Y));
         var titleActive = ImGui.IsItemActive();
         if (titleActive)
         {
@@ -86,8 +91,6 @@ public sealed class GlassUi
             new Vector2(min.X + 10f * scale, min.Y + ((size.Y - textSize.Y) * 0.5f)),
             ImGui.GetColorU32(Text), title);
 
-        var closeSize = new Vector2(22f * scale);
-        var closeMin = new Vector2(max.X - closeSize.X, min.Y + ((size.Y - closeSize.Y) * 0.5f));
         ImGui.SetCursorScreenPos(closeMin);
         ImGui.InvisibleButton("##glass_title_close", closeSize);
         var closeHovered = ImGui.IsItemHovered();
