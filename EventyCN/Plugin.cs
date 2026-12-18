@@ -62,7 +62,7 @@ public class Plugin : IDalamudPlugin
         ServerBar = new ServerBar(this);
 
         PluginInterface.UiBuilder.Draw += DrawUi;
-        PluginInterface.UiBuilder.OpenConfigUi += OpenConfig;
+        PluginInterface.UiBuilder.OpenMainUi += OpenMain;
 
         Task.Run(async () => await LoadEvents());
     }
@@ -83,7 +83,7 @@ public class Plugin : IDalamudPlugin
         ConfigWindow.Dispose();
 
         PluginInterface.UiBuilder.Draw -= DrawUi;
-        PluginInterface.UiBuilder.OpenConfigUi -= OpenConfig;
+        PluginInterface.UiBuilder.OpenMainUi -= OpenMain;
 
         CommandManager.Dispose();
         ServerBar.Dispose();
@@ -246,7 +246,7 @@ public class Plugin : IDalamudPlugin
     }
 
     private void DrawUi() => WindowSystem.Draw();
-    public void OpenConfig() => ConfigWindow.Toggle();
+    public void OpenMain() => ConfigWindow.Toggle();
 }
 
 public class ActiveCenterResponse

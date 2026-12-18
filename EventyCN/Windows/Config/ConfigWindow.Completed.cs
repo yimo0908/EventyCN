@@ -4,13 +4,9 @@ public partial class ConfigWindow
 {
     private void Completed()
     {
-        using var tabItem = ImRaii.TabItem("已完成");
-        if (!tabItem.Success)
-            return;
-
         var changed = false;
 
-        changed |= ImGui.Checkbox("显示已完成活动", ref Plugin.Configuration.ShowCompletedEvents);
+        changed |= Glass.GlassCheckbox("show_completed", "显示已完成活动", ref Plugin.Configuration.ShowCompletedEvents);
 
         var date = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day);
         if (!Plugin.Events.TryGetValue(date.Ticks, out var events))
@@ -42,10 +38,10 @@ public partial class ConfigWindow
 
             ImGui.TableNextColumn();
             var pos = ImGui.GetCursorPos();
-            ImGui.SetCursorPos(pos with { X = pos.X + (ImGui.GetContentRegionAvail().X - ImGui.GetFrameHeight()) * 0.5f });
+            ImGui.SetCursorPos(pos with { X = pos.X + ((ImGui.GetContentRegionAvail().X - ImGui.GetFrameHeight()) * 0.5f) });
 
             var isCompleted = Plugin.Configuration.CompletedEvents.Contains(ev.Id);
-            if (ImGui.Checkbox($"##{ev.Id}", ref isCompleted))
+            if (Glass.GlassCheckboxInline($"event_{ev.Id}", ref isCompleted))
             {
                 changed = true;
                 if (isCompleted)

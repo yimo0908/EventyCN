@@ -1,11 +1,12 @@
 # EventyCN
 
-再也不忘记任何季节活动。在服务器栏中显示当前进行中的国服 FFXIV 活动，点击服务器栏入口直达设置页面，支持标记活动为已完成。
+再也不忘记任何季节活动。在服务器栏中显示当前进行中的国服 FFXIV 活动，点击服务器栏入口直达插件界面，支持标记活动为已完成。插件界面采用轻量毛玻璃风格。
 
 ## 功能
 
 - 服务器栏（DTR）入口显示当前进行中的活动数量，鼠标悬停查看详情
-- 点击服务器栏入口直达插件设置页面
+- 点击服务器栏入口直达插件界面
+- 活动界面采用轻量毛玻璃风格：圆角半透明面板、分段标签与弹簧动画控件
 - 活动数据从官方活动中心节庆列实时获取
 - 支持标记活动为「已完成」，已完成活动可在服务器栏中隐藏
 - 服务器栏支持完整文字和简短图标两种显示模式
@@ -21,9 +22,9 @@
 
 | 命令 | 说明 |
 |------|------|
-| `/eventycn` | 打开插件设置 |
+| `/eventycn` | 打开插件界面 |
 
-也可通过卫月插件列表中的「打开设置」按钮访问，或点击服务器栏中的活动入口直接打开设置页面。
+也可通过卫月插件列表中的「打开」按钮访问，或点击服务器栏中的活动入口直接打开插件界面。界面分为「活动」「设置」两个标签页：「活动」页可查看今日活动并标记完成、点击活动名称跳转详情页；「设置」页可调整服务器栏显示选项。
 
 ## How to get
 
@@ -36,7 +37,7 @@
 ```
 Eventy/
 ├── EventyCN/                       # 插件主项目
-│   ├── EventyCN.csproj             # 项目文件，SDK 为 Dalamud.CN.NET.Sdk
+│   ├── EventyCN.csproj             # 项目文件，SDK 为 Dalamud.NET.Sdk
 │   ├── EventyCN.json               # 插件元数据（名称、描述、图标等）
 │   ├── Plugin.cs                   # 插件入口，注册命令、窗口与活动数据加载
 │   ├── Configuration.cs            # 插件配置（服务器栏显示、已完成活动等）
@@ -52,10 +53,11 @@ Eventy/
 │   │   └── PluginCommandManager.cs # 反射注册命令管理器
 │   ├── Windows/
 │   │   ├── Helper.cs               # UI 工具方法（文本换行、颜色转换）
+│   │   ├── GlassUi.cs              # 轻量毛玻璃绘制（圆角面板、分段标签、弹簧动画复选框）
 │   │   └── Config/
-│   │       ├── ConfigWindow.cs            # 设置窗口入口（Tab 布局）
+│   │       ├── ConfigWindow.cs            # 插件界面入口（自绘标题栏 + 分段 Tab 布局）
 │   │       ├── ConfigWindow.Settings.cs   # 设置标签页（服务器栏选项）
-│   │       └── ConfigWindow.Completed.cs  # 已完成标签页（活动完成标记）
+│   │       └── ConfigWindow.Completed.cs  # 活动标签页（活动完成标记）
 │   └── images/                     # 截图与图标
 │       ├── EventyCalender.gif
 │       ├── EventyServerBar.gif
@@ -74,7 +76,8 @@ Eventy/
 | `ServerBar.cs` | 服务器栏 DTR 条目管理：每 5 秒刷新当前活动，构建 Tooltip 文本，处理点击打开设置页面，根据配置控制可见性 |
 | `Updater.cs` | 通过 HTTP 请求官方活动中心接口 `cqnews.web.sdo.com` 获取活动节庆列数据（CategoryCode=7141） |
 | `Utils.cs` | 工具方法：`EachDay` 遍历日期范围内的每一天（用于跨天活动展开），`OpenUrl` 安全打开外部链接 |
-| `ConfigWindow.*.cs` | 设置窗口使用 partial class 拆分为三个文件，分别负责窗口入口/Tab 布局、设置选项和已完成活动管理（含点击活动名称跳转活动详情网页） |
+| `ConfigWindow.*.cs` | 插件界面使用 partial class 拆分为三个文件，分别负责窗口入口/分段 Tab 布局、设置选项和活动完成管理（含点击活动名称跳转活动详情网页） |
+| `GlassUi.cs` | 轻量毛玻璃绘制：仅用 ImGui draw list 实现圆角半透明面板、高光描边、分段标签与弹簧动画复选框，不依赖 shader / unsafe / 额外依赖 |
 | `Attributes/` | 命令管理框架：通过 `[Command]`、`[Aliases]`、`[HelpMessage]` 特性标注方法，`PluginCommandManager<T>` 反射注册和注销命令 |
 
 ## 维护说明
@@ -130,6 +133,8 @@ dotnet build EventyCN\EventyCN.csproj -c Release
 - **命令注册**：通过 `[Command]` / `[HelpMessage]` 特性标注方法，由 `PluginCommandManager<Plugin>` 反射注册，避免手动 `AddHandler`
 - **配置修改**：直接修改 `Configuration` 字段后调用 `Save()`，设置窗口中统一使用 `changed` 标志位批量保存
 - **颜色处理**：预定义颜色池通过 `Helper.HexToUint` 转换为 ImGui 使用的 ABGR uint 格式，同时生成半透明版本用于非当月日期
+- **界面风格**：插件界面使用 `GlassUi`（纯 draw list 绘制）实现毛玻璃观感，窗口设 `NoTitleBar | NoBackground`，标题栏自绘可拖动/关闭；不引入 shader、unsafe 代码或新依赖
+- **打开入口**：注册 `UiBuilder.OpenMainUi`（插件管理器显示「打开」按钮）而非 `OpenConfigUi`，二者均开关同一设置窗口
 - **可见性**：`ParsedEvent` 为 `struct`，`ActiveCenterEvent` 为 API 反序列化类
 
 ### Credits
